@@ -1,8 +1,8 @@
 export const roster=[
- {name:'铁誓骑士',title:'THE KNIGHT',style:'重剑',move:'裂地斩',ult:'王权裁决',note:'重剑破防，剑气沿地面向前推进。',color:'#ffc069',speed:3.5,rate:.92,reach:2.05,power:1.15,archetype:'bruiser'},
- {name:'影忍',title:'THE SHINOBI',style:'忍刀',move:'瞬影袭',ult:'十字残杀',note:'快速贴身，穿过对手后回身斩击。',color:'#ff533d',speed:4.35,rate:1.13,reach:1.79,power:.94,archetype:'assassin'},
- {name:'龙骧武者',title:'THE SPEAR',style:'长枪',move:'游龙刺',ult:'苍龙出海',note:'长枪控距，向前突进连续刺击。',color:'#5fffe0',speed:3.78,rate:1,reach:2.44,power:.97,archetype:'lancer'},
- {name:'荒原牛仔',title:'THE OUTLAW',style:'左轮',move:'连珠弹',ult:'落日枪决',note:'近身枪托连击，重击可远射，技能连发三枪。',color:'#73cbff',speed:3.86,rate:1.02,reach:1.55,power:.98,archetype:'ranger'}
+ {name:'铁誓骑士',title:'THE KNIGHT',style:'重剑',move:'裂地斩',ult:'王权裁决',note:'重剑破防，剑气沿地面向前推进。',color:'#ffc069',speed:3.5,rate:.92,reach:2.05,power:1.15},
+ {name:'影忍',title:'THE SHINOBI',style:'忍刀',move:'瞬影袭',ult:'十字残杀',note:'快速贴身，穿过对手后回身斩击。',color:'#ff533d',speed:4.35,rate:1.13,reach:1.79,power:.94},
+ {name:'龙骧武者',title:'THE SPEAR',style:'长枪',move:'游龙刺',ult:'苍龙出海',note:'长枪控距，向前突进连续刺击。',color:'#5fffe0',speed:3.78,rate:1,reach:2.44,power:.97},
+ {name:'荒原牛仔',title:'THE OUTLAW',style:'左轮',move:'连珠弹',ult:'落日枪决',note:'近身枪托连击，重击可远射，技能连发三枪。',color:'#73cbff',speed:3.86,rate:1.02,reach:1.55,power:.98}
 ]
 export const STEP=1/120, RADIUS=5.3
 export const clamp=(x,l=0,h=1)=>Math.min(h,Math.max(l,x))
@@ -34,7 +34,6 @@ export class Duel{
  }
  reset(){
    this.p=this.ids.map((id,i)=>fighter(i,id))
-   if(this.cpu===2){const b=this.p[1];b.hp=160;b.maxHp=160;b.energy=58;b.stats={...b.stats,name:'烬王·'+b.stats.name,power:b.stats.power*1.1,rate:b.stats.rate*1.08};b.boss=true}
    this.time=75;this.stop=0;this.elapsed=0;this.phase='intro';this.wait=1.75;this.winner=-1;this.shots=[]
  }
  emit(kind,p,more={}){this.fx({kind,p,...more})}
@@ -49,9 +48,7 @@ export class Duel{
    if((threat||this.shots.some(s=>s.p!==p&&Math.hypot(s.x-p.x,s.z-p.z)<2.7))&&r()<[.13,.46,.72][level]&&!p.stun){
      if(!p.dash&&r()<.38){go(-.45,r()<.5?1:-1);b.buttons.push('dash')}
      else b.guard=true
-   }else if((p.stats.archetype==='assassin'||p.boss)&&r()<[.29,.2,.12][level]){go(-.25,r()<.5?1:-1);if(!p.dash)b.buttons.push('dash')}
-   else if(p.stats.archetype==='lancer'&&d<5&&r()<.28){go(1,0);b.buttons.push('skill')}
-   else if(r()<[.29,.12,.045][level])go(-.5,.68)
+   }else if(r()<[.29,.12,.045][level])go(-.5,.68)
    else if(p.energy>=100&&d<(gun?7:3.5))b.buttons.push('ult')
    else if(!p.skill&&d<6&&r()<[.125,.22,.34][level])b.buttons.push('skill')
    else if(d<melee+.18 || gun&&d<6.7){
@@ -153,7 +150,7 @@ export class Duel{
    if(parry){
      damage=0
      if(!a.shot&&!ult){p.stun=.39;p.act=null}
-     o.parryFlash=.647;o.energy+=14;o.combo++;o.comboTime=1.25;this.emit('parry',o);this.stop=.095
+     o.parryFlash=.647;o.energy+=14;this.emit('parry',o);this.stop=.055
    }else if(block){
      damage*=heavy?.46:ult?.32:.12
      if(heavy)o.stun=.245
@@ -162,8 +159,8 @@ export class Duel{
      if(o.act?.name!=='ult'){
        o.stun=fin?a.stagger:ult?.24:a.stagger;o.act=null;o.chain=0;o.link=0
      }
-     o.blink=.12;p.combo++;p.comboTime=p.combo>=5?1.35:.89
-     this.stop=fin?(heavy||ult?.058:.034):p.combo>=5?.04:.02
+     o.blink=.12;p.combo++;p.comboTime=.89
+     this.stop=fin?(heavy||ult?.058:.034):.02
    }
    if(!ult)p.energy+=block?4:9
    o.energy+=damage*.85
@@ -172,7 +169,7 @@ export class Duel{
    const kick=(fin?a.push:.08)*(block?.42:1)*10.5
    o.kx=Math.sin(angle)*kick;o.kz=Math.cos(angle)*kick
    a.connected=true
-   this.emit('hit',o,{attacker:p,block,heavy:heavy||ult&&fin,damage,parry,combo:p.combo,finisher:fin})
+   this.emit('hit',o,{attacker:p,block,heavy:heavy||ult&&fin,damage,parry})
  }
  attack(p,o){
    const a=p.act
@@ -229,8 +226,6 @@ export class Duel{
    if(this.stop>0){this.stop-=dt;return}
    this.elapsed+=dt;this.time-=dt
    for(const p of ps)this.control(p,ps[1-p.i],p.input,dt)
-   const boss=ps[1]
-   if(boss.boss&&boss.hp<80&&!boss.rage){boss.rage=true;boss.stats={...boss.stats,power:boss.stats.power*1.18,rate:boss.stats.rate*1.12};boss.energy=100;this.emit('rage',boss)}
    this.constrain()
    for(const i of (Math.round(this.elapsed/STEP)%2?[0,1]:[1,0]))this.attack(ps[i],ps[1-i])
    for(let j=this.shots.length-1;j>=0;j--){

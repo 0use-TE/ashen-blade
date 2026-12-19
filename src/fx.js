@@ -79,7 +79,6 @@ export class Effects{
    if(k==='hit'){
      const tone=event.block?'#a4dcff':event.attacker.stats.color
      this.shake=event.heavy?.127:.056
-     if(event.combo>=3&&!event.block){this.shake=Math.max(this.shake,.08);this.pulse(p,tone,event.combo>=5?3.3:2.1);play('finisher',event.combo>=5?1.12:.82,.7,p.x)}
      this.spawn(p,event.heavy?83:43,tone)
      this.pulse(p,tone,event.heavy?2.6:1.61)
      if(event.block)play(event.parry?'deflect':'steel',1.18,1,p.x)
@@ -112,7 +111,6 @@ export class Effects{
      r.s.material.color.set(c);if(a.name==='ult'||a.name==='skill')play('swing'+p.id,1.12,.96,p.x)
    }
    if(k==='ko'){sound('ko');this.shake=.176}
-   if(k==='rage'){this.shake=.22;this.pulse(p,'#ff4b28',4.2);this.spawn(p,110,'#ff6138');play('finisher',1.2,.9,p.x)}
    if(k==='fight')sound('go')
    if(k==='reset')this.clear()
  }

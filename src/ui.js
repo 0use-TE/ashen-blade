@@ -66,7 +66,7 @@ function setText(el,v){if(el.textContent!==v)el.textContent=v}
 export function updateHud(g){
  for(let i=0;i<2;i++){
    let p=g.p[i],d=data[i]
-   d.hp.forEach(el=>el.style.transform='scaleX('+p.hp/(p.maxHp||100)+')')
+   d.hp.forEach(el=>el.style.transform='scaleX('+p.hp/100+')')
    d.energy.firstChild.style.transform='scaleX('+p.energy/100+')';d.energy.classList.toggle('full',p.energy===100)
    d.wins.forEach((w,j)=>w.classList.toggle('win',g.wins[i]>j))
    setText(d.chain,p.combo>1?p.combo+' 连击':'')
@@ -83,8 +83,8 @@ export function updateHud(g){
  setText($('#timer'),String(Math.ceil(Math.max(0,g.time))).padStart(2,'0'))
  setText($('#round'),'ROUND '+String(g.round).padStart(2,'0'))
  document.body.classList.toggle('ultimate',g.phase==='play'&&g.p.some(p=>p.act?.name==='ult'))
-   const result=g.winner<0?'平局':(g.winner?g.cpu<0?'P2':'CPU':'P1')+'　'+g.p[g.winner].stats.name+' 获胜'
-   const msg=g.phase==='intro'?'<b>ROUND　'+String(g.round).padStart(2,'0')+'</b>'+(g.p[1]?.boss?'烬王降临':(['壹','贰','叁'][g.round-1]||'战')):g.phase==='out'?(g.winner<0?'平局':g.time<=0?'胜':'斩')+'<b>'+result+'</b>':g.elapsed<.52?'战':''
+ const result=g.winner<0?'平局':(g.winner?g.cpu<0?'P2':'CPU':'P1')+'　'+g.p[g.winner].stats.name+' 获胜'
+ const msg=g.phase==='intro'?'<b>ROUND　'+String(g.round).padStart(2,'0')+'</b>'+(['壹','贰','叁'][g.round-1]||'战'):g.phase==='out'?(g.winner<0?'平局':g.time<=0?'胜':'斩')+'<b>'+result+'</b>':g.elapsed<.52?'战':''
  if(stamp!==msg){
    const b=$('#banner');b.innerHTML=msg;stamp=msg
    if(msg)b.animate([{transform:'scale(1.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:166,easing:'ease-out'})
