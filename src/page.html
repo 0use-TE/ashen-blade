@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>烬刃　·　ASHEN BLADE</title>
+<style>/*CSS*/</style></head>
+<body data-state="home">
+<svg height="0" width="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
+ <symbol id="swords" viewBox="0 0 32 32"><path d="M5 4l4 1 14 16-2 2L5 8zM18 25l7-7m-3.5 3.5 6 6m-2.5 1 4-4M12.6 20.5 11 23l-2-2 3-3m6-6 6-7 4-1-1 4-7 7M14 25l-7-7m3.5 3.5-6 6m2.5 1-4-4"/></symbol>
+ <symbol id="team" viewBox="0 0 32 32"><circle cx="12" cy="11" r="5"/><path d="M3 26v-2a9 7 0 0 1 18 0v2zm17-20a5 5 0 1 1 0 10m3 2q7 1 6 8h-5"/></symbol>
+ <symbol id="book" viewBox="0 0 32 32"><path d="M4 6q6-2 12 1 6-3 12-1v19q-6-2-12 1-6-3-12-1zm12 1v19M8 11h4m-4 5h4m8-5h4m-4 5h4"/></symbol>
+ <symbol id="sound" viewBox="0 0 32 32"><path d="M4 12h5l7-6v20l-7-6H4zm17-2q6 6 0 12m4-16q10 10 0 20"/></symbol>
+ <symbol id="mute" viewBox="0 0 32 32"><path d="M4 12h5l7-6v20l-7-6H4zm17 0 8 8m0-8-8 8"/></symbol>
+ <symbol id="fullscreen" viewBox="0 0 32 32"><path d="M4 12V5h8m8 0h8v7m0 8v7h-8m-8 0H4v-7"/></symbol>
+ <symbol id="tune" viewBox="0 0 32 32"><path d="M4 8h14m6 0h4M4 16h6m6 0h12M4 24h14m6 0h4"/><circle cx="21" cy="8" r="3"/><circle cx="13" cy="16" r="3"/><circle cx="21" cy="24" r="3"/></symbol>
+ <symbol id="back" viewBox="0 0 32 32"><path d="M26 16H5l9-9m-9 9 9 9"/></symbol>
+ <symbol id="mount" viewBox="0 0 32 32"><path d="M2 25 14 6l12 19zm17-12 2-3 10 15h-5M8 16l4 1 3-4 4 3"/></symbol>
+ <symbol id="pause" viewBox="0 0 32 32"><path stroke-width="4" d="M11 6v20M21 6v20"/></symbol>
+</defs></svg>
+<div id="shade"></div><div id="grain"></div>
+<header id="toolbar">
+ <button data-do="sound" title="声音" aria-label="声音"><svg><use href="#sound"/></svg></button>
+ <button data-do="settings" title="游戏设置" aria-label="游戏设置"><svg><use href="#tune"/></svg></button>
+ <button data-do="screen" title="全屏" aria-label="全屏"><svg><use href="#fullscreen"/></svg></button>
+</header>
+<section id="home" class="layer">
+ <div class="menu">
+  <div class="brand"><span class="swash"></span><h1>烬刃</h1><i>武斗</i><div class="latin">ASHEN BLADE</div></div>
+  <nav>
+   <button class="choice selected" data-do="solo"><svg><use href="#swords"/></svg>人机对战</button>
+   <button class="choice" data-do="versus"><svg><use href="#team"/></svg>双人对战</button>
+   <button class="choice" data-do="guide"><svg><use href="#book"/></svg>招式指南</button>
+  </nav>
+ </div>
+ <div class="hint"><kbd>↑</kbd><kbd>↓</kbd> 选择 <kbd>Enter</kbd> 确认</div>
+</section>
+<div class="arena"><button data-do="prev" aria-label="上一场地">‹</button><svg><use href="#mount"/></svg><b id="map">望月台</b><button data-do="next" aria-label="下一场地">›</button></div>
+<section class="layer" id="pick">
+ <button data-do="home" class="back"><svg><use href="#back"/></svg>返回</button>
+ <h2>选择斗士</h2>
+ <div class="slot" id="left"></div><div class="slot right" id="right"></div>
+ <div class="match"><div id="levels"></div><button data-do="start" class="brush">开始对战</button></div>
+</section>
+<section class="layer" id="battle">
+ <div id="hud"></div><div class="clock"><em id="timer">75</em><span id="round"></span></div>
+ <div id="banner"></div><div id="cheat"></div>
+ <button id="pauseBtn" data-do="pause" title="暂停 (Esc)" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+</section>
+<div id="popup" hidden><div class="dialog"></div></div>
+<div id="error" hidden></div>
+<script>/*APP*/</script></body></html>

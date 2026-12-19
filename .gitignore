@@ -1,0 +1,5 @@
+node_modules/
+烬刃.html
+tests/*.jpg
+.env*
+dist/

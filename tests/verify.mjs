@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+import {open} from './look.mjs'
+const {browser,page}=await open(1440,900)
+const errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+const press=k=>page.keyboard.press(k),wait=t=>page.waitForTimeout(t)
+const get=fn=>page.evaluate(fn)
+const click=sel=>page.locator(sel+':visible').first().click({timeout:2500})
+const shot=n=>page.screenshot({path:'tests/'+n+'.jpg',quality:95})
+try{
+ await page.waitForFunction(()=>window.ready)
+ await get(()=>{
+   const start=AudioBufferSourceNode.prototype.start,connect=AudioNode.prototype.connect
+   window.wave=[];window.peaks=[]
+   AudioNode.prototype.connect=function(node,...a){
+     if(node instanceof AudioDestinationNode&&!window.meter){
+       window.meter=this.context.createAnalyser();connect.call(this,meter)
+       setInterval(()=>{
+         const sample=new Float32Array(2048);meter.getFloatTimeDomainData(sample)
+         peaks.push(Math.max(...sample.map(Math.abs)))
+       },25)
+     }
+     return connect.call(this,node,...a)
+   }
+   AudioBufferSourceNode.prototype.start=function(...a){
+     if(this.buffer?.sampleRate===32000)wave.push(Math.round(this.buffer.duration*1000))
+     return start.apply(this,a)
+   }
+ })
+ await click('[data-do=settings]')
+ await click('[data-do=audio][data-i="0"]')
+ await click('[data-do=audio][data-i="1"]')
+ await click('[data-do=quality][data-i="1"]')
+ await click('[data-do=close]')
+ await press('ArrowDown');await press('Enter')
+ await get(()=>testGame.act('slot1',0))
+ await wait(480);await shot('mirror')
+ await press('Enter')
+ await page.waitForFunction(()=>testGame.game?.phase==='play')
+ await page.keyboard.down('w');await page.keyboard.down('ArrowDown')
+ await wait(465);await page.keyboard.up('w');await page.keyboard.up('ArrowDown')
+ const pos=await get(()=>testGame.game.p.map(p=>p.z))
+ assert.ok(pos[0]<-.4&&pos[1]>.4)
+ await get(()=>{let [a,b]=testGame.game.p;a.z=-5.1;b.z=5.1;a.x=b.x=0})
+ await wait(510);await shot('depth')
+ await get(()=>{let [a,b]=testGame.game.p;a.z=b.z=0;a.x=-.827;b.x=.827})
+ await wait(550)
+ await press('j');await wait(300)
+ await press('l');await wait(480)
+ await get(()=>{let [a,b]=testGame.game.p;a.z=b.z=0;a.x=-1;b.x=1})
+ await press('Digit1');await wait(416)
+ await press('u');await wait(767)
+ await get(()=>{testGame.game.p[0].energy=100})
+ await press('i');await wait(355);await shot('finisher')
+ await wait(1200)
+ await press('Escape');assert.equal(await get(()=>testGame.modal),'pause')
+ let clock=await get(()=>testGame.game.time);await wait(215);assert.equal(await get(()=>testGame.game.time),clock)
+ await press('Escape')
+ const info=await get(()=>({wave,peaks:Math.max(...peaks),hp:testGame.game.p.map(p=>p.hp),fps:window.fps}))
+ console.log('Two players, audio and performance',info)
+ assert.ok(info.peaks>.025&&info.peaks<1.2)
+ for(let n of [410,557,349,544,881,1348])assert.ok(info.wave.includes(n),'missing audio '+n)
+ assert.ok(info.hp.every(n=>n<100))
+ await get(()=>{let g=testGame.game;g.wins=[1,0];g.p[1].hp=0})
+ await wait(561);await shot('knockout')
+ await page.waitForFunction(()=>testGame.modal==='end')
+ await shot('results')
+ await click('.dialog [data-do=start]')
+ assert.equal(await get(()=>testGame.game.round),1)
+ await press('Escape');await click('.dialog [data-do=home]')
+ await click('[data-do=solo]')
+ await click('#left .fighter:nth-of-type(4)');await click('#right .fighter:nth-of-type(2)')
+ await click('[data-do=start]')
+ await page.waitForFunction(()=>testGame.game.phase==='play')
+ await press('k');await wait(790)
+ assert.ok((await get(()=>wave)).includes(720))
+ await press('Escape');await click('.dialog [data-do=home]')
+ await wait(650);await shot('ready')
+ assert.deepEqual(errors,[])
+ console.log('PASS full input, audio, pause, results and rematch')
+}finally{await browser.close()}
