@@ -1,6 +1,6 @@
 # 烬刃
 
-[在线游玩](https://0use-te.github.io/ashen-blade/) · [操作说明](./先看这里.txt)
+[在线游玩](https://0use.net/ashen-blade/) · [操作说明](./先看这里.txt)
 
 推送到 `main` 后，GitHub Actions 会自动测试、构建并发布到 GitHub Pages。
 
